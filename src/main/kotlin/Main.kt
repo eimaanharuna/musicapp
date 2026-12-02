@@ -57,7 +57,7 @@ fun addPlaylist() {
     print("Playlist Name: ")
     val playlistName = readlnOrNull()?.trim().orEmpty()
     if (playlistName.isBlank()) {
-        println("Please change name as playlist name cannot be blank.")
+        println("Please chhange name as playlist name cannot be blank.")
         return
     }
 
