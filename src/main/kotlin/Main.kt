@@ -8,7 +8,7 @@ fun mainMenu(): Int {
          > -------------------------------------
          > |            MUSIC APP               |
          > -------------------------------------
-         > | NOTE MENU                          |
+         > | PLAYLIST MENU                          |
          > |   1) Add a playlist                |
          > |   2) List all playlists            |
          > |   3) Update a playlist             |
