@@ -2,18 +2,21 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Playlist
 import playlistService
 import service.PlaylistService
-
+import model.Song
+import service.SongService
+val songService = SongService()
 fun mainMenu(): Int {
     print(""" 
          > -------------------------------------
          > |            MUSIC APP               |
          > -------------------------------------
-         > | PLAYLIST MENU                          |
+         > | PLAYLIST MENU                      |
          > |   1) Add a playlist                |
          > |   2) List all playlists            |
          > |   3) Update a playlist             |
          > |   4) Delete a playlist             |
          > |   5) Find playlist by ID           |
+         > |   6) Run Song Menu                 |
          > -------------------------------------
          > |   0) Exit                          |
          > -------------------------------------
@@ -32,6 +35,7 @@ fun runMenu (){
             3 -> updatePlaylist()
             4 -> deletePlaylist()
             5 -> findPlaylistById()
+            6 -> runSongMenu()
             0 -> println("Exiting App, Thank you for using our services.")
             else -> println("Invalid Option. Please try again.")
         }
@@ -152,5 +156,185 @@ fun deletePlaylist() {
         println("Playlist deleted.")
     } else {
         println("No playlist found with ID $id.")
+    }
+}
+
+fun runSongMenu() {
+    var input: Int
+
+    do {
+        input = songMenu()
+        when (input) {
+            1 -> addSong()
+            2 -> viewSongs()
+            3 -> updateSong()
+            4 -> deleteSong()
+            5 -> findSongById()
+            0 -> println("Returning to main menu...")
+            else -> println("Invalid Option. Please try again.")
+        }
+        println()
+    } while (input != 0)
+}
+
+fun songMenu(): Int {
+    print(""" 
+         > -------------------------------------
+         > |            MUSIC APP               |
+         > -------------------------------------
+         > | SONG MENU                          |
+         > |   1) Add a Song                    |
+         > |   2) List all Songs                |
+         > |   3) Update a Song                 |
+         > |   4) Delete a Song                 |
+         > |   5) Find Song by ID               |
+         > -------------------------------------
+         > |   0) Exit                          |
+         > -------------------------------------
+         > ==>> """.trimMargin(">"))
+    print("Choose an option: ")
+    return readlnOrNull()?.trim()?.toIntOrNull() ?: -1
+}
+
+fun readEnergyLevel(default: Int = 3): Int {
+    print("Energy Level (1-5, default $default): ")
+    val raw = readlnOrNull()?.trim()
+    if (raw.isNullOrEmpty()) return default
+    val parsed = raw.toIntOrNull() ?: return default
+    return parsed.coerceIn(1, 5)
+}
+
+fun readDanceability(default: String = "M"): String {
+    print("Danceability (L / M / H, default $default): ")
+    val raw = readlnOrNull()?.trim()?.uppercase().orEmpty()
+    if (raw.isEmpty()) return default
+    return if (raw in setOf("L", "M", "H")) raw else default
+}
+
+fun addSong() {
+    print("Song Title: ")
+    val songTitle = readlnOrNull()?.trim().orEmpty()
+    if (songTitle.isBlank()) {
+        println("Song title cannot be blank.")
+        return
+    }
+
+    print("Artist: ")
+    val artist = readlnOrNull()?.trim().orEmpty()
+    if (artist.isBlank()) {
+        println("Artist cannot be blank.")
+        return
+    }
+
+    print("Duration (seconds): ")
+    val duration = (readlnOrNull()?.trim()?.toIntOrNull() ?: 0).coerceAtLeast(0)
+
+    print("Genre: ")
+    val genre = readlnOrNull()?.trim().orEmpty().ifBlank { "General" }
+
+    val energyLevel = readEnergyLevel()
+    val danceability = readDanceability()
+    val songService = SongService()
+    songService.addSong(
+        Song(
+            id = 0,
+            songTitle = songTitle,
+            duration = duration,
+            genre = genre,
+            artist = artist,
+            energyLevel = energyLevel,
+            danceability = danceability
+        )
+    )
+    println("Song added.")
+}
+
+fun formatSong(s: Song): String =
+    "[ID: ${s.id}] ${s.songTitle} - ${s.artist} (${s.duration}s) | Genre: ${s.genre} | Energy: ${s.energyLevel}/5 | Danceability: ${s.danceability}"
+
+fun viewSongs() {
+    val songs = songService.getSongs()
+    if (songs.isEmpty()) {
+        println("No songs found.")
+        return
+    }
+
+    songs.forEach { s ->
+        println(formatSong(s))
+    }
+}
+
+fun findSongById() {
+    print("Enter song ID: ")
+    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    if (id == null) {
+        println("Please enter a valid number.")
+        return
+    }
+
+    val song = songService.getSongById(id)
+    if (song == null) {
+        println("No song found with ID $id.")
+    } else {
+        println(formatSong(song))
+    }
+}
+
+fun updateSong() {
+    print("Enter song ID to update: ")
+    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    if (id == null) {
+        println("Please enter a valid number.")
+        return
+    }
+
+    val existing = songService.getSongById(id)
+    if (existing == null) {
+        println("No song found with ID $id.")
+        return
+    }
+
+    print("New Song Title (current: '${existing.songTitle}', press Enter to keep): ")
+    val nameInput = readlnOrNull()?.trim()
+    val newTitle = if (nameInput.isNullOrEmpty()) existing.songTitle else nameInput
+
+    print("New Artist (current: '${existing.artist}', press Enter to keep): ")
+    val artistInput = readlnOrNull()?.trim()
+    val newArtist = if (artistInput.isNullOrEmpty()) existing.artist else artistInput
+
+    print("New Duration in seconds (current: ${existing.duration}, press Enter to keep): ")
+    val durationInput = readlnOrNull()?.trim()
+    val newDuration = if (durationInput.isNullOrEmpty()) {
+        existing.duration
+    } else {
+        durationInput.toIntOrNull()?.coerceAtLeast(0) ?: existing.duration
+    }
+
+    print("New Genre (current: '${existing.genre}', press Enter to keep): ")
+    val genreInput = readlnOrNull()?.trim()
+    val newGenre = if (genreInput.isNullOrEmpty()) existing.genre else genreInput
+
+    val newEnergy = readEnergyLevel(default = existing.energyLevel)
+    val newDanceability = readDanceability(default = existing.danceability)
+
+    if (songService.updateSong(id, newTitle, newDuration, newGenre, newArtist, newEnergy, newDanceability)) {
+        println("Song updated.")
+    } else {
+        println("Could not update song with ID $id.")
+    }
+}
+
+fun deleteSong() {
+    print("Enter song ID to delete: ")
+    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    if (id == null) {
+        println("Please enter a valid number.")
+        return
+    }
+
+    if (songService.removeSong(id)) {
+        println("Song deleted.")
+    } else {
+        println("No song found with ID $id.")
     }
 }

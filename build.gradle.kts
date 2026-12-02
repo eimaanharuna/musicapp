@@ -15,6 +15,8 @@ dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.7")
     // Source: https://mvnrepository.com/artifact/org.slf4j/slf4j-simple
     implementation("org.slf4j:slf4j-simple:2.0.20")
+    // Source: https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0")
 }
 
 kotlin {
