@@ -1,3 +1,4 @@
+import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Playlist
 import playlistService
 import service.PlaylistService
@@ -21,6 +22,7 @@ fun mainMenu(): Int {
 }
 
 fun runMenu (){
+    logger.info { "Music App Started" }
     var input : Int
     do {
         input = mainMenu()
@@ -34,7 +36,12 @@ fun runMenu (){
             else -> println("Invalid Option. Please try again.")
         }
     } while (input != 0)
+
+    logger.info { "Music App Exiting" }
+
 }
+
+private val logger = KotlinLogging.logger {}
 
 fun main(){
     runMenu()
@@ -42,48 +49,57 @@ fun main(){
 
 val playlistService = PlaylistService()
 
-fun addPlaylist(){
+fun addPlaylist() {
     print("Playlist Name: ")
-    val name = readlnOrNull() ?: ""
+    val playlistName = readlnOrNull()?.trim().orEmpty()
+    if (playlistName.isBlank()) {
+        println("Please change name as playlist name cannot be blank.")
+        return
+    }
 
-    print("How many songs?: ")
-    val songCount = readlnOrNull()?.toIntOrNull() ?: 0
+    print("Year Created: ")
+    val yearCreated = readlnOrNull()?.toIntOrNull() ?: 2026
 
-    print("How long is the playlist?: ")
-    val duration = readlnOrNull()?.toIntOrNull() ?: 1
+    print("Main Genre: ")
+    val mainGenre = readlnOrNull()?.trim().orEmpty().ifBlank { "General" }
 
     playlistService.addPlaylist(
-        Playlist(0, name, songCount, duration, )
+        Playlist(
+            id = 0,
+            playlistName = playlistName,
+            yearCreated = yearCreated,
+            mainGenre = mainGenre
+        )
     )
+    println("Playlist added.")
 
-    println("Playlist added")
 }
 
-fun viewPlaylists(){
+fun viewPlaylists() {
     val playlists = playlistService.getPlaylists()
-    if (playlists.isEmpty()){
-        println("No playlists found")
+    if (playlists.isEmpty()) {
+        println("No playlists found.")
         return
     }
 
     playlists.forEach { p ->
-        println("[ID: ${p.id}] ${p.name} - ${p.songCount} songs, ${p.duration} min")
+        println("[ID: ${p.id}] ${p.playlistName} (${p.yearCreated}) - Genre: ${p.mainGenre}")
     }
-
 }
 
 fun findPlaylistById() {
     print("Enter playlist ID: ")
     val id = readlnOrNull()?.toIntOrNull()
     if (id == null) {
-        println("No ID found")
+        println("Please enter a valid number.")
         return
     }
-    val playlist = playlistService.getPlaylists().find { it.id == id }
+
+    val playlist = playlistService.getPlaylistById(id)
     if (playlist == null) {
-        println("No playlist found with ID $id.")
+        println("No playlist found with ID $id. Please try again")
     } else {
-        println("[ID: ${playlist.id}] ${playlist.name} - ${playlist.songCount} songs, ${playlist.duration} min")
+        println("[ID: ${playlist.id}] ${playlist.playlistName} (${playlist.yearCreated}) — Genre: ${playlist.mainGenre}")
     }
 }
 
@@ -91,40 +107,37 @@ fun updatePlaylist() {
     print("Enter playlist ID to update: ")
     val id = readlnOrNull()?.toIntOrNull()
     if (id == null) {
-        println("Please enter a valid number.")
+        println("Please try again and enter a valid number.")
         return
     }
 
-    val existing = playlistService.getPlaylists().find { it.id == id }
+    val existing = playlistService.getPlaylistById(id)
     if (existing == null) {
         println("No playlist found with ID $id.")
         return
     }
 
-    print("New Name (current: '${existing.name}', press Enter to keep): ")
+    print("New Playlist Name (current: '${existing.playlistName}', press Enter to keep): ")
     val nameInput = readlnOrNull()?.trim()
-    val newName = if (nameInput.isNullOrEmpty()) existing.name else nameInput
+    val newName = if (nameInput.isNullOrEmpty()) existing.playlistName else nameInput
 
-    print("New Song Count (current: ${existing.songCount}, press Enter to keep): ")
-    val songInput = readlnOrNull()?.trim()
-    val newSongCount = if (songInput.isNullOrEmpty()) {
-        existing.songCount
+    print("New Year Created (current: ${existing.yearCreated}, press Enter to keep): ")
+    val yearInput = readlnOrNull()?.trim()
+    val newYear = if (yearInput.isNullOrEmpty()) {
+        existing.yearCreated
     } else {
-        songInput.toIntOrNull()?.coerceAtLeast(0) ?: existing.songCount
+        yearInput.toIntOrNull() ?: existing.yearCreated
     }
 
-    print("New Duration (current: ${existing.duration}, press Enter to keep): ")
-    val durationInput = readlnOrNull()?.trim()
-    val newDuration = if (durationInput.isNullOrEmpty()) {
-        existing.duration
-    } else {
-        durationInput.toIntOrNull()?.coerceAtLeast(0) ?: existing.duration
-    }
+    print("New Main Genre (current: '${existing.mainGenre}', press Enter to keep): ")
+    val genreInput = readlnOrNull()?.trim()
+    val newGenre = if (genreInput.isNullOrEmpty()) existing.mainGenre else genreInput
 
-    existing.name = newName
-    existing.songCount = newSongCount
-    existing.duration = newDuration
-    println("Playlist updated.")
+    if (playlistService.updatePlaylist(id, newName, newYear, newGenre)) {
+        println("Playlist updated.")
+    } else {
+        println("Could not update playlist with ID $id.")
+    }
 }
 
 fun deletePlaylist() {
@@ -135,11 +148,9 @@ fun deletePlaylist() {
         return
     }
 
-    val removed = playlistService.getPlaylists().find { it.id == id }
-    if (removed == null) {
-        println("No playlist found with ID $id.")
+    if (playlistService.removePlaylist(id)) {
+        println("Playlist deleted.")
     } else {
-        // If your getPlaylists() returns a copy, add a removeById(id: Int): Boolean method on PlaylistService
-        println("Select option 5 once you add removeById(id) to PlaylistService.")
+        println("No playlist found with ID $id.")
     }
 }
