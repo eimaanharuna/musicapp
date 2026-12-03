@@ -25,5 +25,50 @@
         "artist": "yeule",
         "energyLevel": 5,
         "danceability": "H"
+    },
+    {
+        "id": 4,
+        "songTitle": "Track One",
+        "duration": 180,
+        "genre": "ambient",
+        "artist": "Artist A",
+        "energyLevel": 2,
+        "danceability": "L"
+    },
+    {
+        "id": 5,
+        "songTitle": "Track Two",
+        "duration": 210,
+        "genre": "electronic",
+        "artist": "Artist B",
+        "energyLevel": 4,
+        "danceability": "H"
+    },
+    {
+        "id": 6,
+        "songTitle": "Removable",
+        "duration": 200,
+        "genre": "indie",
+        "artist": "Artist C",
+        "energyLevel": 3,
+        "danceability": "M"
+    },
+    {
+        "id": 7,
+        "songTitle": "Link Check",
+        "duration": 195,
+        "genre": "rock",
+        "artist": "Artist D",
+        "energyLevel": 4,
+        "danceability": "M"
+    },
+    {
+        "id": 8,
+        "songTitle": "evan",
+        "duration": 293,
+        "genre": "pop",
+        "artist": "yeule",
+        "energyLevel": 5,
+        "danceability": "H"
     }
 ]

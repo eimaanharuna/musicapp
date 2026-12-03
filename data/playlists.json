@@ -10,5 +10,35 @@
         "playlistName": "mee",
         "yearCreated": 2029,
         "mainGenre": "pop"
+    },
+    {
+        "id": 3,
+        "playlistName": "Focus",
+        "yearCreated": 2026,
+        "mainGenre": "ambient"
+    },
+    {
+        "id": 4,
+        "playlistName": "Workout",
+        "yearCreated": 2026,
+        "mainGenre": "electronic"
+    },
+    {
+        "id": 5,
+        "playlistName": "Temp List",
+        "yearCreated": 2026,
+        "mainGenre": "indie"
+    },
+    {
+        "id": 6,
+        "playlistName": "Link Playlist",
+        "yearCreated": 2026,
+        "mainGenre": "rock"
+    },
+    {
+        "id": 7,
+        "playlistName": "Late Night",
+        "yearCreated": 2026,
+        "mainGenre": "pop"
     }
 ]
