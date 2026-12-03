@@ -3,8 +3,12 @@ import model.Playlist
 import playlistService
 import service.PlaylistService
 import model.Song
+import playlistSongService
+import service.PlaylistSongService
 import service.SongService
 val songService = SongService()
+val playlistSongService = PlaylistSongService()
+val playlistService = PlaylistService()
 fun mainMenu(): Int {
     print(""" 
          > -------------------------------------
@@ -17,6 +21,7 @@ fun mainMenu(): Int {
          > |   4) Delete a playlist             |
          > |   5) Find playlist by ID           |
          > |   6) Run Song Menu                 |
+         > |   7) Run PlaylistSong Menu         |
          > -------------------------------------
          > |   0) Exit                          |
          > -------------------------------------
@@ -36,6 +41,7 @@ fun runMenu (){
             4 -> deletePlaylist()
             5 -> findPlaylistById()
             6 -> runSongMenu()
+            7 -> runManagerMenu()
             0 -> println("Exiting App, Thank you for using our services.")
             else -> println("Invalid Option. Please try again.")
         }
@@ -51,13 +57,12 @@ fun main(){
     runMenu()
 }
 
-val playlistService = PlaylistService()
 
 fun addPlaylist() {
     print("Playlist Name: ")
     val playlistName = readlnOrNull()?.trim().orEmpty()
     if (playlistName.isBlank()) {
-        println("Please chhange name as playlist name cannot be blank.")
+        println("Please change name as playlist name cannot be blank.")
         return
     }
 
@@ -148,17 +153,16 @@ fun deletePlaylist() {
     print("Enter playlist ID to delete: ")
     val id = readlnOrNull()?.toIntOrNull()
     if (id == null) {
-        println("Please enter a valid number.")
-        return
-    }
-
-    if (playlistService.removePlaylist(id)) {
-        println("Playlist deleted.")
+        println("Invalid playlist ID.")
     } else {
-        println("No playlist found with ID $id.")
+        val removed = playlistService.removePlaylist(id, playlistSongService)
+        if (removed) {
+            println("Playlist deleted.")
+        } else {
+            println("Playlist not found.")
+        }
     }
 }
-
 fun runSongMenu() {
     var input: Int
 
@@ -328,13 +332,112 @@ fun deleteSong() {
     print("Enter song ID to delete: ")
     val id = readlnOrNull()?.trim()?.toIntOrNull()
     if (id == null) {
-        println("Please enter a valid number.")
+        println("Invalid song ID.")
+    } else {
+        val removed = songService.removeSong(id, playlistSongService)
+        if (removed) {
+            println("Song deleted.")
+        } else {
+            println("Song not found.")
+        }
+    }
+}
+
+fun playlistSongManagerMenu(): Int {
+    print(""" 
+         > -------------------------------------
+         > |        PLAYLIST MANAGER APP        |
+         > -------------------------------------
+         > | Manager MENU                       |
+         > |   1) Add a song to playlist        |
+         > |   2) View songs in playlist        |
+         > |   3) Remove a song in playlist     |
+         > -------------------------------------
+         > |   0) Back                          |
+         > -------------------------------------
+         > ==>> """.trimMargin(">"))
+    print("Please choose an option: ")
+    return readlnOrNull()?.trim()?.toIntOrNull() ?: -1
+}
+
+fun runManagerMenu () {
+    logger.info { "Welcome to Manager Menu" }
+    var input: Int
+    do {
+        input = playlistSongManagerMenu()
+        when (input) {
+            1 -> addSongToPlaylistMenu()
+            2 -> viewSongsInPlaylistMenu()
+            3 -> removeSongFromPlaylistMenu()
+            0 -> println("Going back...")
+            else -> println("Invalid Option. Please try again.")
+        }
+    } while (input != 0)
+}
+
+fun addSongToPlaylistMenu() {
+    print("Enter playlist ID: ")
+    val playlistId = readlnOrNull()?.trim()?.toIntOrNull()
+    print("Enter song ID: ")
+    val songId = readlnOrNull()?.trim()?.toIntOrNull()
+
+    if (playlistId == null || songId == null) {
+        println("Invalid playlist ID or song ID.")
         return
     }
 
-    if (songService.removeSong(id)) {
-        println("Song deleted.")
+    val added = playlistSongService.addSongToPlaylist(
+        playlistId = playlistId,
+        songId = songId,
+        playlistService = playlistService,
+        songService = songService
+    )
+    if (added) {
+        println("Song $songId added to playlist $playlistId.")
     } else {
-        println("No song found with ID $id.")
+        println("Could not add song (check that both IDs exist and the song isn't already in the playlist).")
+    }
+}
+
+fun viewSongsInPlaylistMenu() {
+    print("Enter playlist ID: ")
+    val playlistId = readlnOrNull()?.trim()?.toIntOrNull()
+    if (playlistId == null) {
+        println("Invalid playlist ID.")
+        return
+    }
+
+    if (playlistService.getPlaylistById(playlistId) == null) {
+        println("Playlist not found.")
+        return
+    }
+
+    val songs = playlistSongService.getSongsForPlaylist(playlistId, songService)
+    if (songs.isEmpty()) {
+        println("No songs in playlist $playlistId.")
+    } else {
+        println("Songs in playlist $playlistId:")
+        songs.forEach { song ->
+            println(" - [${song.id}] ${song.songTitle} - ${song.artist} (${song.genre}, ${song.duration}s)")
+        }
+    }
+}
+
+fun removeSongFromPlaylistMenu() {
+    print("Enter playlist ID: ")
+    val playlistId = readlnOrNull()?.trim()?.toIntOrNull()
+    print("Enter song ID: ")
+    val songId = readlnOrNull()?.trim()?.toIntOrNull()
+
+    if (playlistId == null || songId == null) {
+        println("Invalid playlist ID or song ID.")
+        return
+    }
+
+    val removed = playlistSongService.removeSongFromPlaylist(playlistId, songId)
+    if (removed) {
+        println("Song $songId removed from playlist $playlistId.")
+    } else {
+        println("Song $songId was not found in playlist $playlistId.")
     }
 }

@@ -3,6 +3,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import model.Playlist
+import playlistSongService
 import java.io.File
 
 private val logger = KotlinLogging.logger {}
@@ -69,10 +70,14 @@ class PlaylistService(
         return true
     }
 
-    fun removePlaylist(id: Int): Boolean {
+    fun removePlaylist(
+        id: Int,
+        playlistSongService: PlaylistSongService? = null
+    ): Boolean {
         val removed = playlists.removeIf { it.id == id }
         if (removed) {
             saveToFile()
+            playlistSongService?.removeLinksForPlaylist(id)
             logger.info { "Removed playlist id=$id" }
         } else {
             logger.warn { "Remove playlist failed: id=$id not found" }

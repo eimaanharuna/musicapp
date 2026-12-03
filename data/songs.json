@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "songTitle": "even",
+        "duration": 23,
+        "genre": "pop",
+        "artist": "yeule",
+        "energyLevel": 5,
+        "danceability": "H"
+    },
+    {
+        "id": 2,
+        "songTitle": "evan",
+        "duration": 293,
+        "genre": "pop",
+        "artist": "yeule",
+        "energyLevel": 5,
+        "danceability": "H"
+    },
+    {
+        "id": 3,
+        "songTitle": "lola",
+        "duration": 249,
+        "genre": "pop",
+        "artist": "yeule",
+        "energyLevel": 5,
+        "danceability": "H"
+    }
+]

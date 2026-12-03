@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "playlistName": "eim",
+        "yearCreated": 2026,
+        "mainGenre": "pop"
+    },
+    {
+        "id": 2,
+        "playlistName": "mee",
+        "yearCreated": 2029,
+        "mainGenre": "pop"
+    }
+]
