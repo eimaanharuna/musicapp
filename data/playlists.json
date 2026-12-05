@@ -40,5 +40,35 @@
         "playlistName": "Late Night",
         "yearCreated": 2026,
         "mainGenre": "pop"
+    },
+    {
+        "id": 8,
+        "playlistName": "Focus",
+        "yearCreated": 2026,
+        "mainGenre": "ambient"
+    },
+    {
+        "id": 9,
+        "playlistName": "Workout",
+        "yearCreated": 2026,
+        "mainGenre": "electronic"
+    },
+    {
+        "id": 10,
+        "playlistName": "Temp List",
+        "yearCreated": 2026,
+        "mainGenre": "indie"
+    },
+    {
+        "id": 11,
+        "playlistName": "Link Playlist",
+        "yearCreated": 2026,
+        "mainGenre": "rock"
+    },
+    {
+        "id": 12,
+        "playlistName": "Late Night",
+        "yearCreated": 2026,
+        "mainGenre": "pop"
     }
 ]
