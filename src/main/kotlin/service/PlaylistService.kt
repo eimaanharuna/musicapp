@@ -9,12 +9,13 @@ import java.io.File
 private val logger = KotlinLogging.logger {}
 
 class PlaylistService(
-    private val storageFile: File = File("data/playlists.json")
+    private val storageFile: File = File("data/playlists.json"),
 ) {
-    private val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-    }
+    private val json =
+        Json {
+            prettyPrint = true
+            ignoreUnknownKeys = true
+        }
 
     private val playlists = ArrayList<Playlist>()
     private var lastId = 1
@@ -53,7 +54,7 @@ class PlaylistService(
         id: Int,
         playlistName: String,
         yearCreated: Int,
-        mainGenre: String
+        mainGenre: String,
     ): Boolean {
         val target = getPlaylistById(id)
         if (target == null) {
@@ -72,7 +73,7 @@ class PlaylistService(
 
     fun removePlaylist(
         id: Int,
-        playlistSongService: PlaylistSongService? = null
+        playlistSongService: PlaylistSongService? = null,
     ): Boolean {
         val removed = playlists.removeIf { it.id == id }
         if (removed) {
@@ -116,9 +117,10 @@ class PlaylistService(
             return emptyList()
         }
 
-        val matches = playlists.filter { playlist ->
-            playlist.mainGenre.trim().lowercase() == cleanedGenre
-        }
+        val matches =
+            playlists.filter { playlist ->
+                playlist.mainGenre.trim().lowercase() == cleanedGenre
+            }
         logger.debug { "Filter playlists by mainGenre='$cleanedGenre' returned ${matches.size} result(s)" }
         return matches
     }

@@ -7,12 +7,13 @@ import model.Song
 import java.io.File
 
 class PlaylistSongService(
-    private val filePath: String = "data/playlist_songs.json"
+    private val filePath: String = "data/playlist_songs.json",
 ) {
-    private val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-    }
+    private val json =
+        Json {
+            prettyPrint = true
+            ignoreUnknownKeys = true
+        }
 
     private val links: ArrayList<PlaylistSong> = ArrayList()
     private var nextId: Int = 1
@@ -52,17 +53,18 @@ class PlaylistSongService(
         playlistId: Int,
         songId: Int,
         playlistService: PlaylistService,
-        songService: SongService
+        songService: SongService,
     ): Boolean {
         if (playlistService.getPlaylistById(playlistId) == null) return false
         if (songService.getSongById(songId) == null) return false
         if (links.any { it.playlistId == playlistId && it.songId == songId }) return false
 
-        val link = PlaylistSong(
-            id = nextId++,
-            playlistId = playlistId,
-            songId = songId
-        )
+        val link =
+            PlaylistSong(
+                id = nextId++,
+                playlistId = playlistId,
+                songId = songId,
+            )
         links.add(link)
         saveToFile()
         return true
@@ -72,24 +74,28 @@ class PlaylistSongService(
 
     fun getLinkById(id: Int): PlaylistSong? = links.find { it.id == id }
 
-    fun getSongsForPlaylist(playlistId: Int, songService: SongService): List<Song> {
-        return links
+    fun getSongsForPlaylist(
+        playlistId: Int,
+        songService: SongService,
+    ): List<Song> =
+        links
             .filter { it.playlistId == playlistId }
             .mapNotNull { songService.getSongById(it.songId) }
-    }
 
-    fun getPlaylistsForSong(songId: Int, playlistService: PlaylistService): List<Playlist> {
-        return links
+    fun getPlaylistsForSong(
+        songId: Int,
+        playlistService: PlaylistService,
+    ): List<Playlist> =
+        links
             .filter { it.songId == songId }
             .mapNotNull { playlistService.getPlaylistById(it.playlistId) }
-    }
 
     fun updateLink(
         linkId: Int,
         newPlaylistId: Int,
         newSongId: Int,
         playlistService: PlaylistService,
-        songService: SongService
+        songService: SongService,
     ): Boolean {
         val target = getLinkById(linkId) ?: return false
         if (playlistService.getPlaylistById(newPlaylistId) == null) return false
@@ -104,7 +110,10 @@ class PlaylistSongService(
         return true
     }
 
-    fun removeSongFromPlaylist(playlistId: Int, songId: Int): Boolean {
+    fun removeSongFromPlaylist(
+        playlistId: Int,
+        songId: Int,
+    ): Boolean {
         val removed = links.removeIf { it.playlistId == playlistId && it.songId == songId }
         if (removed) {
             saveToFile()

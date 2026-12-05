@@ -3,10 +3,11 @@ plugins {
     kotlin("plugin.serialization") version "2.3.0"
     id("org.jetbrains.dokka") version "2.2.0"
     application
+    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
 }
 
 group = "ie.setu"
-version = "1.0-SNAPSHOT"
+version = "1.0"
 
 repositories {
     mavenCentral()
@@ -30,4 +31,12 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+}
+ktlint {
+    version.set("1.8.0")
+}
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "MainKt"
+    }
 }

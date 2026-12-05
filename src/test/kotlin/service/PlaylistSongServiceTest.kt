@@ -10,7 +10,6 @@ import service.PlaylistSongService
 import service.SongService
 
 class PlaylistSongServiceTest {
-
     private lateinit var songService: SongService
     private lateinit var playlistService: PlaylistService
     private lateinit var playlistSongService: PlaylistSongService
@@ -24,37 +23,41 @@ class PlaylistSongServiceTest {
 
     @Test
     fun `addSongToPlaylist links existing song and playlist and rejects duplicates`() {
-        val song = Song(
-            songTitle = "evan",
-            duration = 293,
-            genre = "pop",
-            artist = "yeule",
-            energyLevel = 5,
-            danceability = "H"
-        )
+        val song =
+            Song(
+                songTitle = "evan",
+                duration = 293,
+                genre = "pop",
+                artist = "yeule",
+                energyLevel = 5,
+                danceability = "H",
+            )
         songService.addSong(song)
         val savedSong = songService.getSongs().last()
 
-        val playlist = Playlist(
-            playlistName = "Late Night",
-            yearCreated = 2026,
-            mainGenre = "pop"
-        )
+        val playlist =
+            Playlist(
+                playlistName = "Late Night",
+                yearCreated = 2026,
+                mainGenre = "pop",
+            )
         playlistService.addPlaylist(playlist)
         val savedPlaylist = playlistService.getPlaylists().last()
 
-        val firstAdd = playlistSongService.addSongToPlaylist(
-            playlistId = savedPlaylist.id,
-            songId = savedSong.id,
-            playlistService = playlistService,
-            songService = songService
-        )
-        val duplicateAdd = playlistSongService.addSongToPlaylist(
-            playlistId = savedPlaylist.id,
-            songId = savedSong.id,
-            playlistService = playlistService,
-            songService = songService
-        )
+        val firstAdd =
+            playlistSongService.addSongToPlaylist(
+                playlistId = savedPlaylist.id,
+                songId = savedSong.id,
+                playlistService = playlistService,
+                songService = songService,
+            )
+        val duplicateAdd =
+            playlistSongService.addSongToPlaylist(
+                playlistId = savedPlaylist.id,
+                songId = savedSong.id,
+                playlistService = playlistService,
+                songService = songService,
+            )
 
         Assertions.assertTrue(firstAdd)
         Assertions.assertFalse(duplicateAdd)
@@ -63,12 +66,13 @@ class PlaylistSongServiceTest {
 
     @Test
     fun `addSongToPlaylist returns false when playlist or song does not exist`() {
-        val result = playlistSongService.addSongToPlaylist(
-            playlistId = 999_999,
-            songId = 999_999,
-            playlistService = playlistService,
-            songService = songService
-        )
+        val result =
+            playlistSongService.addSongToPlaylist(
+                playlistId = 999_999,
+                songId = 999_999,
+                playlistService = playlistService,
+                songService = songService,
+            )
 
         Assertions.assertFalse(result)
     }

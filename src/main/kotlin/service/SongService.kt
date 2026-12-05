@@ -1,22 +1,23 @@
 package service
 
+import io.github.oshai.kotlinlogging.KLogger
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import model.Song
 import playlistSongService
 import java.io.File
-import io.github.oshai.kotlinlogging.KLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val logger: KLogger = KotlinLogging.logger {}
 
 class SongService(
-    private val storageFile: File = File("data/songs.json")
+    private val storageFile: File = File("data/songs.json"),
 ) {
-    private val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-    }
+    private val json =
+        Json {
+            prettyPrint = true
+            ignoreUnknownKeys = true
+        }
 
     private val songs = ArrayList<Song>()
     private var lastId = 1
@@ -54,7 +55,7 @@ class SongService(
         genre: String,
         artist: String,
         energyLevel: Int,
-        danceability: String
+        danceability: String,
     ): Boolean {
         val target = getSongById(id) ?: return false
         target.songTitle = songTitle
@@ -69,7 +70,7 @@ class SongService(
 
     fun removeSong(
         id: Int,
-        playlistSongService: PlaylistSongService? = null
+        playlistSongService: PlaylistSongService? = null,
     ): Boolean {
         val removed = songs.removeIf { it.id == id }
         if (removed) {
@@ -103,7 +104,6 @@ class SongService(
         lastId = (songs.maxOfOrNull { it.id } ?: 0) + 1
     }
 
-
     fun searchSongsByArtist(artistQuery: String?): List<Song> {
         val cleaned = artistQuery?.trim()?.lowercase().orEmpty()
         if (cleaned.isEmpty()) {
@@ -111,44 +111,52 @@ class SongService(
             return emptyList()
         }
 
-        val matches = songs.filter { song ->
-            song.artist.trim().lowercase().contains(cleaned)
-        }
+        val matches =
+            songs.filter { song ->
+                song.artist
+                    .trim()
+                    .lowercase()
+                    .contains(cleaned)
+            }
         logger.debug { "Search songs by artist='$cleaned' returned ${matches.size} result(s)" }
         return matches
     }
 
-
     // Filter songs by danceability ("L", "M", "H") and/or energyLevel (1..5)
     fun filterSongsByDanceabilityAndEnergy(
         danceability: String? = null,
-        energyLevel: Int? = null
+        energyLevel: Int? = null,
     ): List<Song> {
-        val cleanedDanceability = danceability
-            ?.trim()
-            ?.uppercase()
-            ?.takeIf { it.isNotEmpty() }
+        val cleanedDanceability =
+            danceability
+                ?.trim()
+                ?.uppercase()
+                ?.takeIf { it.isNotEmpty() }
 
-        val normalizedEnergy: Int? = if (energyLevel != null) {
-            normalizeEnergy(energyLevel)
-        } else {
-            null
-        }
+        val normalizedEnergy: Int? =
+            if (energyLevel != null) {
+                normalizeEnergy(energyLevel)
+            } else {
+                null
+            }
 
         if (cleanedDanceability == null && normalizedEnergy == null) {
             logger.debug { "Filter songs skipped: neither danceability nor energyLevel provided" }
             return emptyList()
         }
 
-        val filtered = songs.filter { song ->
-            val matchesDanceability = cleanedDanceability == null ||
-                    song.danceability.trim().uppercase() == cleanedDanceability
+        val filtered =
+            songs.filter { song ->
+                val matchesDanceability =
+                    cleanedDanceability == null ||
+                        song.danceability.trim().uppercase() == cleanedDanceability
 
-            val matchesEnergy = normalizedEnergy == null ||
-                    song.energyLevel == normalizedEnergy
+                val matchesEnergy =
+                    normalizedEnergy == null ||
+                        song.energyLevel == normalizedEnergy
 
-            matchesDanceability && matchesEnergy
-        }
+                matchesDanceability && matchesEnergy
+            }
 
         logger.debug {
             "Filter songs (danceability=$cleanedDanceability, energyLevel=$normalizedEnergy) returned ${filtered.size} result(s)"

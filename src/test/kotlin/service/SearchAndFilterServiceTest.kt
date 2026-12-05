@@ -10,7 +10,6 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
 class SearchAndFilterServiceTest {
-
     @TempDir
     lateinit var tempDir: File
 
@@ -28,8 +27,8 @@ class SearchAndFilterServiceTest {
                 genre = "Electronic",
                 artist = "Muse",
                 energyLevel = 4,
-                danceability = "H"
-            )
+                danceability = "H",
+            ),
         )
         songService.addSong(
             Song(
@@ -39,8 +38,8 @@ class SearchAndFilterServiceTest {
                 genre = "Synthpop",
                 artist = "M83",
                 energyLevel = 3,
-                danceability = "M"
-            )
+                danceability = "M",
+            ),
         )
         songService.addSong(
             Song(
@@ -50,8 +49,8 @@ class SearchAndFilterServiceTest {
                 genre = "Ambient",
                 artist = "Muse",
                 energyLevel = 1,
-                danceability = "L"
-            )
+                danceability = "L",
+            ),
         )
 
         playlistService = PlaylistService(File(tempDir, "playlists.json"))
@@ -71,10 +70,11 @@ class SearchAndFilterServiceTest {
 
     @Test
     fun `filterSongsByDanceabilityAndEnergy filters by danceability and energyLevel`() {
-        val matches = songService.filterSongsByDanceabilityAndEnergy(
-            danceability = "h",
-            energyLevel = 4
-        )
+        val matches =
+            songService.filterSongsByDanceabilityAndEnergy(
+                danceability = "h",
+                energyLevel = 4,
+            )
         assertEquals(1, matches.size)
         assertEquals("Starlight", matches.first().songTitle)
         assertEquals(3, songService.getSongs().size)

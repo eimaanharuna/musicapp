@@ -1,8 +1,9 @@
 package model
 
 import kotlinx.serialization.Serializable
+
 @Serializable
- class Song (
+class Song(
     var id: Int = 0,
     var songTitle: String,
     var duration: Int,
@@ -10,4 +11,4 @@ import kotlinx.serialization.Serializable
     var artist: String,
     var energyLevel: Int,
     var danceability: String,
- )
+)

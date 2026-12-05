@@ -1,9 +1,9 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Playlist
-import playlistService
-import service.PlaylistService
 import model.Song
+import playlistService
 import playlistSongService
+import service.PlaylistService
 import service.PlaylistSongService
 import service.SongService
 import java.util.Scanner
@@ -14,7 +14,8 @@ val playlistSongService = PlaylistSongService()
 val playlistService = PlaylistService()
 
 fun mainMenu(): Int {
-    print(""" 
+    print(
+        """ 
          > -------------------------------------
          > |            MUSIC APP               |
          > -------------------------------------
@@ -30,16 +31,17 @@ fun mainMenu(): Int {
          > -------------------------------------
          > |   0) Exit                          |
          > -------------------------------------
-         > ==>> """.trimMargin(">"))
+         > ==>> """.trimMargin(">"),
+    )
     return readlnOrNull()?.toIntOrNull() ?: -1
 }
 
-fun runMenu (){
+fun runMenu() {
     logger.info { "Music App Started" }
-    var input : Int
+    var input: Int
     do {
         input = mainMenu()
-        when(input) {
+        when (input) {
             1 -> addPlaylist()
             2 -> viewPlaylists()
             3 -> updatePlaylist()
@@ -54,16 +56,18 @@ fun runMenu (){
     } while (input != 0)
 
     logger.info { "Music App Exiting" }
-
 }
 
 private val logger = KotlinLogging.logger {}
 
-fun main(){
+fun main() {
     runMenu()
 }
 
-fun handleFilterPlaylistsByMainGenre(scanner: Scanner, playlistService: PlaylistService) {
+fun handleFilterPlaylistsByMainGenre(
+    scanner: Scanner,
+    playlistService: PlaylistService,
+) {
     print("Enter main genre to filter playlists: ")
     val genre = scanner.nextLine()
     val results = playlistService.filterPlaylistsByMainGenre(genre)
@@ -95,11 +99,10 @@ fun addPlaylist() {
             id = 0,
             playlistName = playlistName,
             yearCreated = yearCreated,
-            mainGenre = mainGenre
-        )
+            mainGenre = mainGenre,
+        ),
     )
     println("Playlist added.")
-
 }
 
 fun viewPlaylists() {
@@ -150,11 +153,12 @@ fun updatePlaylist() {
 
     print("New Year Created (current: ${existing.yearCreated}, press Enter to keep): ")
     val yearInput = readlnOrNull()?.trim()
-    val newYear = if (yearInput.isNullOrEmpty()) {
-        existing.yearCreated
-    } else {
-        yearInput.toIntOrNull() ?: existing.yearCreated
-    }
+    val newYear =
+        if (yearInput.isNullOrEmpty()) {
+            existing.yearCreated
+        } else {
+            yearInput.toIntOrNull() ?: existing.yearCreated
+        }
 
     print("New Main Genre (current: '${existing.mainGenre}', press Enter to keep): ")
     val genreInput = readlnOrNull()?.trim()
@@ -181,6 +185,7 @@ fun deletePlaylist() {
         }
     }
 }
+
 fun runSongMenu() {
     var input: Int
 
@@ -202,7 +207,8 @@ fun runSongMenu() {
 }
 
 fun songMenu(): Int {
-    print(""" 
+    print(
+        """ 
          > -------------------------------------
          > |            MUSIC APP               |
          > -------------------------------------
@@ -217,12 +223,16 @@ fun songMenu(): Int {
          > -------------------------------------
          > |   0) Exit                          |
          > -------------------------------------
-         > ==>> """.trimMargin(">"))
+         > ==>> """.trimMargin(">"),
+    )
     print("Choose an option: ")
     return readlnOrNull()?.trim()?.toIntOrNull() ?: -1
 }
 
-fun handleSearchSongsByArtist(scanner: java.util.Scanner, songService: SongService) {
+fun handleSearchSongsByArtist(
+    scanner: java.util.Scanner,
+    songService: SongService,
+) {
     print("Enter artist name to search: ")
     val query = scanner.nextLine()
     val results = songService.searchSongsByArtist(query)
@@ -235,7 +245,10 @@ fun handleSearchSongsByArtist(scanner: java.util.Scanner, songService: SongServi
     }
 }
 
-fun handleFilterSongsByDanceabilityAndEnergy(scanner: java.util.Scanner, songService: SongService) {
+fun handleFilterSongsByDanceabilityAndEnergy(
+    scanner: java.util.Scanner,
+    songService: SongService,
+) {
     print("Enter danceability (L, M, H) or press Enter to skip: ")
     val danceInput = scanner.nextLine().trim().ifEmpty { null }
 
@@ -248,10 +261,11 @@ fun handleFilterSongsByDanceabilityAndEnergy(scanner: java.util.Scanner, songSer
         return
     }
 
-    val results = songService.filterSongsByDanceabilityAndEnergy(
-        danceability = danceInput,
-        energyLevel = energyInput
-    )
+    val results =
+        songService.filterSongsByDanceabilityAndEnergy(
+            danceability = danceInput,
+            energyLevel = energyInput,
+        )
 
     if (results.isEmpty()) {
         println("No songs matched the selected filter criteria.")
@@ -260,7 +274,6 @@ fun handleFilterSongsByDanceabilityAndEnergy(scanner: java.util.Scanner, songSer
         results.forEach { println(" - $it") }
     }
 }
-
 
 fun readEnergyLevel(default: Int = 3): Int {
     print("Energy Level (1-5, default $default): ")
@@ -309,8 +322,8 @@ fun addSong() {
             genre = genre,
             artist = artist,
             energyLevel = energyLevel,
-            danceability = danceability
-        )
+            danceability = danceability,
+        ),
     )
     println("Song added.")
 }
@@ -370,11 +383,12 @@ fun updateSong() {
 
     print("New Duration in seconds (current: ${existing.duration}, press Enter to keep): ")
     val durationInput = readlnOrNull()?.trim()
-    val newDuration = if (durationInput.isNullOrEmpty()) {
-        existing.duration
-    } else {
-        durationInput.toIntOrNull()?.coerceAtLeast(0) ?: existing.duration
-    }
+    val newDuration =
+        if (durationInput.isNullOrEmpty()) {
+            existing.duration
+        } else {
+            durationInput.toIntOrNull()?.coerceAtLeast(0) ?: existing.duration
+        }
 
     print("New Genre (current: '${existing.genre}', press Enter to keep): ")
     val genreInput = readlnOrNull()?.trim()
@@ -406,7 +420,8 @@ fun deleteSong() {
 }
 
 fun playlistSongManagerMenu(): Int {
-    print(""" 
+    print(
+        """ 
          > -------------------------------------
          > |        PLAYLIST MANAGER APP        |
          > -------------------------------------
@@ -417,12 +432,13 @@ fun playlistSongManagerMenu(): Int {
          > -------------------------------------
          > |   0) Back                          |
          > -------------------------------------
-         > ==>> """.trimMargin(">"))
+         > ==>> """.trimMargin(">"),
+    )
     print("Please choose an option: ")
     return readlnOrNull()?.trim()?.toIntOrNull() ?: -1
 }
 
-fun runManagerMenu () {
+fun runManagerMenu() {
     logger.info { "Welcome to Manager Menu" }
     var input: Int
     do {
@@ -448,12 +464,13 @@ fun addSongToPlaylistMenu() {
         return
     }
 
-    val added = playlistSongService.addSongToPlaylist(
-        playlistId = playlistId,
-        songId = songId,
-        playlistService = playlistService,
-        songService = songService
-    )
+    val added =
+        playlistSongService.addSongToPlaylist(
+            playlistId = playlistId,
+            songId = songId,
+            playlistService = playlistService,
+            songService = songService,
+        )
     if (added) {
         println("Song $songId added to playlist $playlistId.")
     } else {
