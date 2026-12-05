@@ -108,4 +108,18 @@ class PlaylistService(
         lastId = (playlists.maxOfOrNull { it.id } ?: 0) + 1
         logger.info { "Loaded ${playlists.size} playlists from ${storageFile.path} (next id=$lastId)" }
     }
+
+    fun filterPlaylistsByMainGenre(mainGenre: String?): List<Playlist> {
+        val cleanedGenre = mainGenre?.trim()?.lowercase().orEmpty()
+        if (cleanedGenre.isEmpty()) {
+            logger.debug { "Filter playlists by mainGenre skipped: blank genre" }
+            return emptyList()
+        }
+
+        val matches = playlists.filter { playlist ->
+            playlist.mainGenre.trim().lowercase() == cleanedGenre
+        }
+        logger.debug { "Filter playlists by mainGenre='$cleanedGenre' returned ${matches.size} result(s)" }
+        return matches
+    }
 }
