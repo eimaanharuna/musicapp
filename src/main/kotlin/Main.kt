@@ -6,9 +6,13 @@ import model.Song
 import playlistSongService
 import service.PlaylistSongService
 import service.SongService
+import java.util.Scanner
+
+val scanner = Scanner(System.`in`)
 val songService = SongService()
 val playlistSongService = PlaylistSongService()
 val playlistService = PlaylistService()
+
 fun mainMenu(): Int {
     print(""" 
          > -------------------------------------
@@ -22,6 +26,7 @@ fun mainMenu(): Int {
          > |   5) Find playlist by ID           |
          > |   6) Run Song Menu                 |
          > |   7) Run PlaylistSong Menu         |
+         > |   8) Filter Playlist by Main Genre |
          > -------------------------------------
          > |   0) Exit                          |
          > -------------------------------------
@@ -42,6 +47,7 @@ fun runMenu (){
             5 -> findPlaylistById()
             6 -> runSongMenu()
             7 -> runManagerMenu()
+            8 -> handleFilterPlaylistsByMainGenre(scanner, playlistService)
             0 -> println("Exiting App, Thank you for using our services.")
             else -> println("Invalid Option. Please try again.")
         }
@@ -57,6 +63,18 @@ fun main(){
     runMenu()
 }
 
+fun handleFilterPlaylistsByMainGenre(scanner: Scanner, playlistService: PlaylistService) {
+    print("Enter main genre to filter playlists: ")
+    val genre = scanner.nextLine()
+    val results = playlistService.filterPlaylistsByMainGenre(genre)
+
+    if (results.isEmpty()) {
+        println("No playlists found with main genre \"$genre\".")
+    } else {
+        println("Playlists in \"$genre\" (${results.size}):")
+        results.forEach { println(" - $it") }
+    }
+}
 
 fun addPlaylist() {
     print("Playlist Name: ")
@@ -174,6 +192,8 @@ fun runSongMenu() {
             3 -> updateSong()
             4 -> deleteSong()
             5 -> findSongById()
+            6 -> handleFilterSongsByDanceabilityAndEnergy(scanner, songService)
+            7 -> handleSearchSongsByArtist(scanner, songService)
             0 -> println("Returning to main menu...")
             else -> println("Invalid Option. Please try again.")
         }
@@ -192,6 +212,8 @@ fun songMenu(): Int {
          > |   3) Update a Song                 |
          > |   4) Delete a Song                 |
          > |   5) Find Song by ID               |
+         > |   6) Filter Songs by Danceability  |
+         > |   7) Search Songs by Artists       |
          > -------------------------------------
          > |   0) Exit                          |
          > -------------------------------------
@@ -199,6 +221,46 @@ fun songMenu(): Int {
     print("Choose an option: ")
     return readlnOrNull()?.trim()?.toIntOrNull() ?: -1
 }
+
+fun handleSearchSongsByArtist(scanner: java.util.Scanner, songService: SongService) {
+    print("Enter artist name to search: ")
+    val query = scanner.nextLine()
+    val results = songService.searchSongsByArtist(query)
+
+    if (results.isEmpty()) {
+        println("No songs found for artist \"$query\".")
+    } else {
+        println("Found ${results.size} song(s):")
+        results.forEach { println(" - $it") }
+    }
+}
+
+fun handleFilterSongsByDanceabilityAndEnergy(scanner: java.util.Scanner, songService: SongService) {
+    print("Enter danceability (L, M, H) or press Enter to skip: ")
+    val danceInput = scanner.nextLine().trim().ifEmpty { null }
+
+    print("Enter energy level (1-5) or press Enter to skip: ")
+    val energyInputStr = scanner.nextLine().trim()
+    val energyInput = if (energyInputStr.isEmpty()) null else energyInputStr.toIntOrNull()
+
+    if (energyInputStr.isNotEmpty() && energyInput == null) {
+        println("Invalid energy level. Please enter a number from 1 to 5.")
+        return
+    }
+
+    val results = songService.filterSongsByDanceabilityAndEnergy(
+        danceability = danceInput,
+        energyLevel = energyInput
+    )
+
+    if (results.isEmpty()) {
+        println("No songs matched the selected filter criteria.")
+    } else {
+        println("Matching songs (${results.size}):")
+        results.forEach { println(" - $it") }
+    }
+}
+
 
 fun readEnergyLevel(default: Int = 3): Int {
     print("Energy Level (1-5, default $default): ")

@@ -1,14 +1,13 @@
-package service
+package service.service
 
 import model.Playlist
 import model.Song
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import service.PlaylistService
+import service.PlaylistSongService
+import service.SongService
 
 class PlaylistSongServiceTest {
 
@@ -57,9 +56,9 @@ class PlaylistSongServiceTest {
             songService = songService
         )
 
-        assertTrue(firstAdd)
-        assertFalse(duplicateAdd)
-        assertEquals(1, playlistSongService.getSongsForPlaylist(savedPlaylist.id, songService).size)
+        Assertions.assertTrue(firstAdd)
+        Assertions.assertFalse(duplicateAdd)
+        Assertions.assertEquals(1, playlistSongService.getSongsForPlaylist(savedPlaylist.id, songService).size)
     }
 
     @Test
@@ -71,7 +70,7 @@ class PlaylistSongServiceTest {
             songService = songService
         )
 
-        assertFalse(result)
+        Assertions.assertFalse(result)
     }
 
     @Test
@@ -89,12 +88,12 @@ class PlaylistSongServiceTest {
         playlistSongService.addSongToPlaylist(addedPlaylists[0].id, addedSongs[1].id, playlistService, songService)
 
         val songsInP1 = playlistSongService.getSongsForPlaylist(addedPlaylists[0].id, songService)
-        assertEquals(2, songsInP1.size)
-        assertTrue(songsInP1.any { it.songTitle == "Track One" })
-        assertTrue(songsInP1.any { it.songTitle == "Track Two" })
+        Assertions.assertEquals(2, songsInP1.size)
+        Assertions.assertTrue(songsInP1.any { it.songTitle == "Track One" })
+        Assertions.assertTrue(songsInP1.any { it.songTitle == "Track Two" })
 
         val playlistsForS1 = playlistSongService.getPlaylistsForSong(addedSongs[0].id, playlistService)
-        assertEquals(2, playlistsForS1.size)
+        Assertions.assertEquals(2, playlistsForS1.size)
     }
 
     @Test
@@ -110,9 +109,9 @@ class PlaylistSongServiceTest {
         val removed = playlistSongService.removeSongFromPlaylist(savedPlaylist.id, savedSong.id)
         val removedAgain = playlistSongService.removeSongFromPlaylist(savedPlaylist.id, savedSong.id)
 
-        assertTrue(removed)
-        assertFalse(removedAgain)
-        assertTrue(playlistSongService.getSongsForPlaylist(savedPlaylist.id, songService).isEmpty())
+        Assertions.assertTrue(removed)
+        Assertions.assertFalse(removedAgain)
+        Assertions.assertTrue(playlistSongService.getSongsForPlaylist(savedPlaylist.id, songService).isEmpty())
     }
 
     @Test
@@ -126,7 +125,7 @@ class PlaylistSongServiceTest {
         playlistSongService.addSongToPlaylist(savedPlaylist.id, savedSong.id, playlistService, songService)
         val createdLink = playlistSongService.getAllLinks().last()
 
-        assertNotNull(playlistSongService.getLinkById(createdLink.id))
-        assertNull(playlistSongService.getLinkById(-1))
+        Assertions.assertNotNull(playlistSongService.getLinkById(createdLink.id))
+        Assertions.assertNull(playlistSongService.getLinkById(-1))
     }
 }

@@ -102,4 +102,57 @@ class SongService(
         }
         lastId = (songs.maxOfOrNull { it.id } ?: 0) + 1
     }
+
+
+    fun searchSongsByArtist(artistQuery: String?): List<Song> {
+        val cleaned = artistQuery?.trim()?.lowercase().orEmpty()
+        if (cleaned.isEmpty()) {
+            logger.debug { "Search songs by artist skipped: blank query" }
+            return emptyList()
+        }
+
+        val matches = songs.filter { song ->
+            song.artist.trim().lowercase().contains(cleaned)
+        }
+        logger.debug { "Search songs by artist='$cleaned' returned ${matches.size} result(s)" }
+        return matches
+    }
+
+
+    // Filter songs by danceability ("L", "M", "H") and/or energyLevel (1..5)
+    fun filterSongsByDanceabilityAndEnergy(
+        danceability: String? = null,
+        energyLevel: Int? = null
+    ): List<Song> {
+        val cleanedDanceability = danceability
+            ?.trim()
+            ?.uppercase()
+            ?.takeIf { it.isNotEmpty() }
+
+        val normalizedEnergy: Int? = if (energyLevel != null) {
+            normalizeEnergy(energyLevel)
+        } else {
+            null
+        }
+
+        if (cleanedDanceability == null && normalizedEnergy == null) {
+            logger.debug { "Filter songs skipped: neither danceability nor energyLevel provided" }
+            return emptyList()
+        }
+
+        val filtered = songs.filter { song ->
+            val matchesDanceability = cleanedDanceability == null ||
+                    song.danceability.trim().uppercase() == cleanedDanceability
+
+            val matchesEnergy = normalizedEnergy == null ||
+                    song.energyLevel == normalizedEnergy
+
+            matchesDanceability && matchesEnergy
+        }
+
+        logger.debug {
+            "Filter songs (danceability=$cleanedDanceability, energyLevel=$normalizedEnergy) returned ${filtered.size} result(s)"
+        }
+        return filtered
+    }
 }
