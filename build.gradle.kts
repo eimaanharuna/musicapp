@@ -1,6 +1,8 @@
 plugins {
     kotlin("jvm") version "2.3.0"
     kotlin("plugin.serialization") version "2.3.0"
+    id("org.jetbrains.dokka") version "2.2.0"
+    application
 }
 
 group = "ie.setu"
@@ -19,6 +21,7 @@ dependencies {
     // Source: https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
 }
 
 kotlin {
